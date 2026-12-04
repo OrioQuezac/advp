@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étiquettes VASP 80x50 mm</title>
+<style>
+  /* ---- Interface (style shadcn, CSS natif) ---- */
+  :root {
+    color-scheme: light dark;
+    --radius: 0.625rem;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.45 0 0);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.556 0 0);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: oklch(0.145 0 0);
+      --foreground: oklch(0.985 0 0);
+      --card: oklch(0.205 0 0);
+      --primary: oklch(0.922 0 0);
+      --primary-foreground: oklch(0.205 0 0);
+      --muted: oklch(0.269 0 0);
+      --muted-foreground: oklch(0.708 0 0);
+      --border: oklch(1 0 0 / 10%);
+      --input: oklch(1 0 0 / 15%);
+      --ring: oklch(0.708 0 0);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    line-height: 1.5;
+  }
+  .page { max-width: 36rem; margin: 0 auto; padding: 0.75rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  @media (min-width: 30rem) { .page { padding: 1.5rem; } }
+
+  .entete h1 { margin: 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.3; }
+  .entete p { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--muted-foreground); }
+
+  .carte {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+    padding: 1rem;
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 30rem) { .carte { padding: 1.5rem; } }
+  .rangee { display: grid; gap: 1rem; }
+  @media (min-width: 30rem) { .rangee { grid-template-columns: 1fr 1fr; } }
+  .champ { min-width: 0; }
+  .champ label { display: block; font-size: 0.875rem; font-weight: 500; line-height: 1; margin-bottom: 0.5rem; }
+  .aide { margin: 0.375rem 0 0; font-size: 0.8125rem; color: var(--muted-foreground); }
+  .champ input, .champ textarea {
+    display: block; width: 100%;
+    font: inherit; font-size: 0.875rem; color: inherit;
+    background: transparent;
+    border: 1px solid var(--input);
+    border-radius: calc(var(--radius) - 2px);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+    outline: none;
+  }
+  .champ input { height: 2.25rem; padding: 0 0.75rem; }
+  .champ textarea { padding: 0.5rem 0.75rem; resize: vertical; min-height: 4rem; }
+  .champ input:focus, .champ textarea:focus,
+  .bouton:focus-visible {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+    outline: none;
+  }
+  #vin { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.05em; }
+
+  .apercu-lib { margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--muted-foreground); }
+  .zone-apercu {
+    background: var(--muted);
+    border-radius: var(--radius);
+    padding: 0.5rem;
+    display: flex; justify-content: center;
+    overflow-x: auto;
+  }
+  @media (min-width: 30rem) { .zone-apercu { padding: 1.5rem; } }
+  .zone-apercu #etiquette { flex: none; box-shadow: 0 4px 14px rgb(0 0 0 / 15%), 0 1px 3px rgb(0 0 0 / 10%); }
+
+  .bouton {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    width: 100%; height: 2.5rem; padding: 0 1rem; margin-top: 1rem;
+    font: inherit; font-size: 0.875rem; font-weight: 500;
+    background: var(--primary); color: var(--primary-foreground);
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius) - 2px);
+    cursor: pointer;
+  }
+  .bouton:hover { opacity: 0.9; }
+  .bouton-secondaire { background: transparent; color: var(--foreground); border-color: var(--border); margin-top: 0.5rem; }
+  .bouton-secondaire:hover { background: var(--muted); opacity: 1; }
+  .bouton:disabled { opacity: 0.5; cursor: default; }
+  .impression { margin-top: 0.75rem; }
+  .impression select {
+    height: 2.25rem; padding: 0 0.5rem; font: inherit; font-size: 0.875rem; color: inherit;
+    background: transparent; border: 1px solid var(--input); border-radius: calc(var(--radius) - 2px);
+  }
+  .impression select option { background: var(--card); color: var(--foreground); }
+  .etat { margin: 0.5rem 0 0; min-height: 1.25rem; font-size: 0.8125rem; color: var(--muted-foreground); }
+  .bouton svg { width: 1rem; height: 1rem; flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .champ input, .champ textarea, .bouton { transition: border-color 0.15s, box-shadow 0.15s, opacity 0.15s; }
+  }
+
+  /* Étiquette : 80x50 mm, marge interne 2 mm, cadre noir épais */
+  #etiquette {
+    width: 80mm; height: 50mm;
+    box-sizing: border-box;
+    padding: 2mm;
+    background: #fff;
+    color: #000;
+    font-family: Calibri, Arial, sans-serif;
+    overflow: hidden;
+  }
+  #cadre {
+    box-sizing: border-box;
+    width: 100%; height: 100%;
+    border: 0.7mm solid #000;
+    padding: 0 1mm;
+    display: flex; flex-direction: column; justify-content: space-evenly;
+    font-size: 7.5pt;
+    white-space: nowrap;
+  }
+  .titre { font-weight: bold; text-align: center; font-size: 8.5pt; white-space: pre-line; }
+  .ligne { display: flex; justify-content: space-between; align-items: center; }
+  .ligne .lib { font-weight: bold; }
+  .ligne .val { flex: 1; text-align: right; }
+  .ligne .val.gras { font-weight: bold; }
+  .genre { font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="entete">
+    <h1>Générateur d'étiquettes VASP</h1>
+    <p>Étiquette 8 × 5 cm, export PNG 300 dpi</p>
+  </header>
+
+  <form class="carte" onsubmit="return false">
+    <div class="champ">
+      <label for="titre">Titre</label>
+      <textarea id="titre" rows="3"></textarea>
+      <p class="aide">Entrée pour forcer un retour à la ligne</p>
+    </div>
+    <div class="rangee">
+      <div class="champ"><label for="amenageur">Nom ou marque de l'aménageur</label><input id="amenageur"></div>
+      <div class="champ"><label for="genre">Genre</label><input id="genre"></div>
+    </div>
+    <div class="rangee">
+      <div class="champ"><label for="qualif">Numéro de qualification</label><input id="qualif"></div>
+      <div class="champ"><label for="vin">Numéro d'identification (VIN)</label><input id="vin" maxlength="17"></div>
+    </div>
+  </form>
+
+  <section>
+    <p class="apercu-lib">Aperçu (taille réelle)</p>
+    <div class="zone-apercu">
+      <div id="etiquette">
+        <div id="cadre">
+          <div class="titre" id="p-titre"></div>
+          <div class="ligne"><span class="lib">Nom ou marque de l'aménageur:</span><span class="val gras" id="p-amenageur"></span></div>
+          <div class="ligne"><span class="lib">Numéro de qualification :</span><span class="val" id="p-qualif"></span></div>
+          <div class="ligne"><span class="lib">Numéro d'identification du véhicule:</span><span class="val" id="p-vin"></span></div>
+          <div class="genre">Genre: <span id="p-genre"></span></div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="bouton" onclick="exporterPng()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Exporter en PNG
+    </button>
+    <button type="button" class="bouton bouton-secondaire" id="btn-imprimer" onclick="imprimer()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+      Imprimer (imprimante thermique)
+    </button>
+    <div class="champ impression">
+      <label for="intensite">Intensité</label>
+      <select id="intensite">
+        <option value="12000">Faible</option>
+        <option value="24000" selected>Moyenne</option>
+        <option value="48000">Forte</option>
+      </select>
+    </div>
+    <p class="etat" id="etat-impression" aria-live="polite"></p>
+  </section>
+</div>
+
+<script>
+  // Protocole porté de common/cat-protocol.ts de NaitLee/kitty-printer (CC0).
+  var defauts = {
+    titre: "ADAPTATION REVERSIBLE VASP (ISSU D'UN VP USAGE)\nEN VP",
+    amenageur: "",
+    qualif: "",
+    vin: "",
+    genre: "VP"
+  };
+  var champs = ["titre", "amenageur", "qualif", "vin", "genre"];
+
+  function afficher() {
+    for (var i = 0; i < champs.length; i++) {
+      var nom = champs[i];
+      document.getElementById("p-" + nom).textContent = document.getElementById(nom).value;
+    }
+  }
+
+  function sauvegarder() {
+    var valeurs = {};
+    for (var i = 0; i < champs.length; i++) {
+      valeurs[champs[i]] = document.getElementById(champs[i]).value;
+    }
+    localStorage.setItem("etiquette-vasp", JSON.stringify(valeurs));
+  }
+
+  var enregistre = JSON.parse(localStorage.getItem("etiquette-vasp") || "{}");
+  for (var i = 0; i < champs.length; i++) {
+    var nom = champs[i];
+    var champ = document.getElementById(nom);
+    champ.value = (enregistre[nom] !== undefined) ? enregistre[nom] : defauts[nom];
+    champ.addEventListener("input", function () {
+      if (this.id === "vin") this.value = this.value.toUpperCase();
+      afficher();
+      sauvegarder();
+    });
+  }
+  afficher();
+
+  // ---- Export PNG 300 dpi (945 x 591 px = 80 x 50 mm) ----
+  var MM = 300 / 25.4, PT = 300 / 72;
+  var POLICE = "Calibri, Arial, sans-serif";
+
+  function crc32(octets) {
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < octets.length; i++) {
+      crc ^= octets[i];
+      for (var k = 0; k < 8; k++) crc = (crc & 1) ? (crc >>> 1) ^ 0xEDB88320 : crc >>> 1;
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  // Coupe sur \n puis retour à la ligne par mots selon la largeur
+  function decouper(ctx, texte, largeur) {
+    var lignes = [];
+    var paragraphes = texte.split("\n");
+    for (var i = 0; i < paragraphes.length; i++) {
+      var mots = paragraphes[i].split(" ");
+      var courante = "";
+      for (var j = 0; j < mots.length; j++) {
+        var essai = courante ? courante + " " + mots[j] : mots[j];
+        if (courante && ctx.measureText(essai).width > largeur) {
+          lignes.push(courante);
+          courante = mots[j];
+        } else {
+          courante = essai;
+        }
+      }
+      lignes.push(courante);
+    }
+    return lignes;
+  }
+
+  function dessiner() {
+    var canvas = document.createElement("canvas");
+    canvas.width = 945; canvas.height = 591;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Cadre : bordure 0,7 mm tracée à l'intérieur de la boîte (2 mm -> 78 mm)
+    var bord = 0.7 * MM;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(2 * MM, 2 * MM, 76 * MM, bord);
+    ctx.fillRect(2 * MM, 48 * MM - bord, 76 * MM, bord);
+    ctx.fillRect(2 * MM, 2 * MM, bord, 46 * MM);
+    ctx.fillRect(78 * MM - bord, 2 * MM, bord, 46 * MM);
+
+    var gauche = 2 * MM + bord + 1 * MM;
+    var droite = 78 * MM - bord - 1 * MM;
+    var haut = 2 * MM + bord;
+    var bas = 48 * MM - bord;
+    var taille = 7.5 * PT, tailleTitre = 8.5 * PT;
+    var interligne = 1.2;
+
+    // Éléments à répartir verticalement (space-evenly)
+    ctx.font = "bold " + tailleTitre + "px " + POLICE;
+    var titre = decouper(ctx, document.getElementById("titre").value, droite - gauche);
+    var elements = [
+      { type: "titre", lignes: titre, hauteur: titre.length * tailleTitre * interligne },
+      { type: "ligne", lib: "Nom ou marque de l'aménageur:", val: document.getElementById("amenageur").value, gras: true },
+      { type: "ligne", lib: "Numéro de qualification :", val: document.getElementById("qualif").value },
+      { type: "ligne", lib: "Numéro d'identification du véhicule:", val: document.getElementById("vin").value },
+      { type: "genre", texte: "Genre: " + document.getElementById("genre").value }
+    ];
+    var total = 0;
+    for (var i = 0; i < elements.length; i++) {
+      if (elements[i].type !== "titre") elements[i].hauteur = taille * interligne;
+      total += elements[i].hauteur;
+    }
+    var ecart = (bas - haut - total) / (elements.length + 1);
+
+    ctx.textBaseline = "middle";
+    var y = haut + ecart;
+    for (var i = 0; i < elements.length; i++) {
+      var el = elements[i];
+      var milieu = y + el.hauteur / 2;
+      if (el.type === "titre") {
+        ctx.font = "bold " + tailleTitre + "px " + POLICE;
+        ctx.textAlign = "center";
+        var lh = tailleTitre * interligne;
+        for (var j = 0; j < el.lignes.length; j++) {
+          ctx.fillText(el.lignes[j], (gauche + droite) / 2, y + lh * (j + 0.5));
+        }
+      } else if (el.type === "ligne") {
+        ctx.textAlign = "left";
+        ctx.font = "bold " + taille + "px " + POLICE;
+        ctx.fillText(el.lib, gauche, milieu);
+        ctx.textAlign = "right";
+        ctx.font = (el.gras ? "bold " : "") + taille + "px " + POLICE;
+        ctx.fillText(el.val, droite, milieu);
+      } else {
+        ctx.textAlign = "left";
+        ctx.font = "bold " + taille + "px " + POLICE;
+        ctx.fillText(el.texte, gauche, milieu);
+      }
+      y += el.hauteur + ecart;
+    }
+    return canvas;
+  }
+
+  function exporterPng() {
+    dessiner().toBlob(function (blob) {
+      var lecteur = new FileReader();
+      lecteur.onload = function () {
+        var png = new Uint8Array(lecteur.result);
+        // Chunk pHYs : 11811 px/m (300 dpi), unité 1 = mètre
+        var chunk = new Uint8Array(21);
+        var vue = new DataView(chunk.buffer);
+        vue.setUint32(0, 9);
+        chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
+        vue.setUint32(8, 11811);
+        vue.setUint32(12, 11811);
+        chunk[16] = 1;
+        vue.setUint32(17, crc32(chunk.subarray(4, 17)));
+        // Insertion après signature (8) + IHDR (25) = offset 33
+        var sortie = new Uint8Array(png.length + chunk.length);
+        sortie.set(png.subarray(0, 33), 0);
+        sortie.set(chunk, 33);
+        sortie.set(png.subarray(33), 33 + chunk.length);
+
+        var vin = document.getElementById("vin").value.trim();
+        var lien = document.createElement("a");
+        lien.href = URL.createObjectURL(new Blob([sortie], { type: "image/png" }));
+        lien.download = vin ? "etiquette-" + vin + ".png" : "etiquette.png";
+        lien.click();
+        URL.revokeObjectURL(lien.href);
+      };
+      lecteur.readAsArrayBuffer(blob);
+    }, "image/png");
+  }
+
+  // ---- Impression thermique (cat printer X6h, 384 points, Web Bluetooth) ----
+  var SERVICE_PUB = 0xaf30, SERVICE_IMP = 0xae30, CARAC_TX = 0xae01, CARAC_RX = 0xae02;
+  var VITESSE = 32, AVANCE_FINALE = 100, MTU = 200;
+  var LARGEUR_IMP = 384, HAUTEUR_IMP = 614, OCTETS_LIGNE = 48;
+
+  var CRC8_TABLE = [
+    0x00, 0x07, 0x0e, 0x09, 0x1c, 0x1b, 0x12, 0x15, 0x38, 0x3f, 0x36, 0x31, 0x24, 0x23, 0x2a,
+    0x2d, 0x70, 0x77, 0x7e, 0x79, 0x6c, 0x6b, 0x62, 0x65, 0x48, 0x4f, 0x46, 0x41, 0x54, 0x53,
+    0x5a, 0x5d, 0xe0, 0xe7, 0xee, 0xe9, 0xfc, 0xfb, 0xf2, 0xf5, 0xd8, 0xdf, 0xd6, 0xd1, 0xc4,
+    0xc3, 0xca, 0xcd, 0x90, 0x97, 0x9e, 0x99, 0x8c, 0x8b, 0x82, 0x85, 0xa8, 0xaf, 0xa6, 0xa1,
+    0xb4, 0xb3, 0xba, 0xbd, 0xc7, 0xc0, 0xc9, 0xce, 0xdb, 0xdc, 0xd5, 0xd2, 0xff, 0xf8, 0xf1,
+    0xf6, 0xe3, 0xe4, 0xed, 0xea, 0xb7, 0xb0, 0xb9, 0xbe, 0xab, 0xac, 0xa5, 0xa2, 0x8f, 0x88,
+    0x81, 0x86, 0x93, 0x94, 0x9d, 0x9a, 0x27, 0x20, 0x29, 0x2e, 0x3b, 0x3c, 0x35, 0x32, 0x1f,
+    0x18, 0x11, 0x16, 0x03, 0x04, 0x0d, 0x0a, 0x57, 0x50, 0x59, 0x5e, 0x4b, 0x4c, 0x45, 0x42,
+    0x6f, 0x68, 0x61, 0x66, 0x73, 0x74, 0x7d, 0x7a, 0x89, 0x8e, 0x87, 0x80, 0x95, 0x92, 0x9b,
+    0x9c, 0xb1, 0xb6, 0xbf, 0xb8, 0xad, 0xaa, 0xa3, 0xa4, 0xf9, 0xfe, 0xf7, 0xf0, 0xe5, 0xe2,
+    0xeb, 0xec, 0xc1, 0xc6, 0xcf, 0xc8, 0xdd, 0xda, 0xd3, 0xd4, 0x69, 0x6e, 0x67, 0x60, 0x75,
+    0x72, 0x7b, 0x7c, 0x51, 0x56, 0x5f, 0x58, 0x4d, 0x4a, 0x43, 0x44, 0x19, 0x1e, 0x17, 0x10,
+    0x05, 0x02, 0x0b, 0x0c, 0x21, 0x26, 0x2f, 0x28, 0x3d, 0x3a, 0x33, 0x34, 0x4e, 0x49, 0x40,
+    0x47, 0x52, 0x55, 0x5c, 0x5b, 0x76, 0x71, 0x78, 0x7f, 0x6a, 0x6d, 0x64, 0x63, 0x3e, 0x39,
+    0x30, 0x37, 0x22, 0x25, 0x2c, 0x2b, 0x06, 0x01, 0x08, 0x0f, 0x1a, 0x1d, 0x14, 0x13, 0xae,
+    0xa9, 0xa0, 0xa7, 0xb2, 0xb5, 0xbc, 0xbb, 0x96, 0x91, 0x98, 0x9f, 0x8a, 0x8d, 0x84, 0x83,
+    0xde, 0xd9, 0xd0, 0xd7, 0xc2, 0xc5, 0xcc, 0xcb, 0xe6, 0xe1, 0xe8, 0xef, 0xfa, 0xfd, 0xf4,
+    0xf3
+  ];
+
+  function crc8(octets) {
+    var crc = 0;
+    for (var i = 0; i < octets.length; i++) crc = CRC8_TABLE[(crc ^ octets[i]) & 0xff];
+    return crc & 0xff;
+  }
+
+  // Entier -> octets petit-boutiste (longueur 1 ou 2)
+  function entierEnOctets(n, longueur) {
+    var r = [];
+    for (var i = 0; i < longueur; i++) r.push((n >> (8 * i)) & 0xff);
+    return r;
+  }
+
+  function faireCommande(cmd, payload) {
+    var trame = [0x51, 0x78, cmd, 0x00, payload.length & 0xff, payload.length >> 8];
+    for (var i = 0; i < payload.length; i++) trame.push(payload[i]);
+    trame.push(crc8(payload), 0xff);
+    return trame;
+  }
+
+  function attendre(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  // Imprimante : tampon de MTU octets, pause/reprise pilotées par les notifications RX
+  function Imprimante(modele, ecrire) {
+    this.modele = modele || "";
+    this.ecrire = ecrire;
+    this.tampon = [];
+    this.enPause = false;
+  }
+  Imprimante.prototype.notifier = function (message) {
+    this.enPause = (message[6] & 0x10) !== 0;
+  };
+  // 'GB03' ou 'MX…' : modèles « nouveaux » (le X6h n'en est pas, pas de compression)
+  Imprimante.prototype.estNouveauModele = function () {
+    return this.modele === "GB03" || this.modele.indexOf("MX") === 0;
+  };
+  Imprimante.prototype.vider = async function () {
+    while (this.enPause) await attendre(100);
+    if (this.tampon.length === 0) return;
+    var envoi = new Uint8Array(this.tampon);
+    this.tampon = [];
+    await this.ecrire(envoi);
+    await attendre(20);
+  };
+  Imprimante.prototype.envoyer = async function (trame) {
+    if (this.tampon.length + trame.length > MTU) await this.vider();
+    for (var i = 0; i < trame.length; i++) this.tampon.push(trame[i]);
+  };
+  Imprimante.prototype.commande = function (cmd, payload) {
+    return this.envoyer(faireCommande(cmd, payload));
+  };
+  Imprimante.prototype.ligne = function (octets) { return this.commande(0xa2, octets); };
+  Imprimante.prototype.avancer = function (points) { return this.commande(0xa1, entierEnOctets(points, 2)); };
+  Imprimante.prototype.vitesse = function (v) { return this.commande(0xbd, entierEnOctets(v, 1)); };
+  Imprimante.prototype.energie = function (e) { return this.commande(0xaf, entierEnOctets(e, 2)); };
+  Imprimante.prototype.etat = function () { return this.commande(0xa3, [0x00]); };
+  Imprimante.prototype.preparer = async function (vitesse, energie) {
+    await this.vider();
+    await this.etat();
+    await this.envoyer([0x51, 0x78, 0xbc, 0x00, 0x01, 0x02, 0x01, 0x2d, 0xff]); // caméra
+    await this.commande(0xa4, [50]);                  // résolution
+    await this.vitesse(vitesse);
+    await this.energie(energie);
+    await this.commande(0xbe, [0x01]);                // appliquer l'énergie
+    await this.commande(0xa9, [0x00]);                // mise à jour appareil
+    await this.commande(0xa6, [0xaa, 0x55, 0x17, 0x38, 0x44, 0x5f, 0x5f, 0x5f, 0x44, 0x38, 0x2c]); // début lattice
+    await this.vider();
+  };
+  Imprimante.prototype.terminer = async function (avance) {
+    await this.vider();
+    await this.commande(0xa6, [0xaa, 0x55, 0x17, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x17]); // fin lattice
+    await this.vitesse(8);
+    await this.avancer(avance);
+    await this.etat();
+    await this.vider();
+  };
+
+  // Étiquette -> canvas 384 x 614 (tournée de 90°, réduite à 96 %, noir et blanc) + lignes de 48 octets
+  function preparerImpression() {
+    var source = dessiner();
+    var canvas = document.createElement("canvas");
+    canvas.width = LARGEUR_IMP; canvas.height = HAUTEUR_IMP;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, LARGEUR_IMP, HAUTEUR_IMP);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    var echelle = LARGEUR_IMP / source.height; // 384 / 591
+    ctx.translate(LARGEUR_IMP, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.scale(echelle, echelle);
+    ctx.drawImage(source, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+    // Seuil : luminance < 128 = noir. Bit d de l'octet = pixel 8*octet + d (poids faible en premier)
+    var pixels = ctx.getImageData(0, 0, LARGEUR_IMP, HAUTEUR_IMP).data;
+    var lignes = [];
+    for (var y = 0; y < HAUTEUR_IMP; y++) {
+      var ligne = new Uint8Array(OCTETS_LIGNE);
+      for (var x = 0; x < LARGEUR_IMP; x++) {
+        var k = (y * LARGEUR_IMP + x) * 4;
+        var lum = 0.299 * pixels[k] + 0.587 * pixels[k + 1] + 0.114 * pixels[k + 2];
+        if (lum < 128) ligne[x >> 3] |= 1 << (x & 7);
+      }
+      lignes.push(ligne);
+    }
+    return { canvas: canvas, lignes: lignes };
+  }
+
+  function afficherEtat(texte) {
+    document.getElementById("etat-impression").textContent = texte;
+  }
+
+  async function envoyerLignes(imprimante, lignes, vitesse, energie) {
+    var vides = 0;
+    await imprimante.preparer(vitesse, energie);
+    for (var i = 0; i < lignes.length; i++) {
+      var vide = true;
+      for (var j = 0; j < lignes[i].length; j++) if (lignes[i][j] !== 0) { vide = false; break; }
+      if (vide) { vides++; continue; }
+      if (vides > 0) {
+        await imprimante.vitesse(8);
+        await imprimante.avancer(vides);
+        await imprimante.vitesse(vitesse);
+        vides = 0;
+      }
+      await imprimante.ligne(lignes[i]);
+    }
+    await imprimante.terminer(vides + AVANCE_FINALE);
+  }
+
+  async function imprimer() {
+    if (!navigator.bluetooth) {
+      afficherEtat("Bluetooth web indisponible : sur iPhone/iPad, ouvre cette page dans le navigateur Bluefy ; sur ordinateur/Android, utilise Chrome ou Edge (page en HTTPS).");
+      return;
+    }
+    var bouton = document.getElementById("btn-imprimer");
+    bouton.disabled = true;
+    var serveur = null;
+    try {
+      var energie = +document.getElementById("intensite").value;
+      var rendu = preparerImpression();
+      afficherEtat("Connexion…");
+      var appareil = await navigator.bluetooth.requestDevice({
+        filters: [{ services: [SERVICE_PUB] }],
+        optionalServices: [SERVICE_IMP]
+      });
+      serveur = await appareil.gatt.connect();
+      var service = await serveur.getPrimaryService(SERVICE_IMP);
+      var tx = await service.getCharacteristic(CARAC_TX);
+      var rx = await service.getCharacteristic(CARAC_RX);
+      var ecrire = function (octets) {
+        return tx.writeValueWithoutResponse ? tx.writeValueWithoutResponse(octets) : tx.writeValue(octets);
+      };
+      var imprimante = new Imprimante(appareil.name, ecrire);
+      var surNotification = function (evenement) {
+        var v = evenement.target.value;
+        imprimante.notifier(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+      };
+      try {
+        await rx.startNotifications();
+        rx.addEventListener("characteristicvaluechanged", surNotification);
+      } catch (e) { console.log(e); }
+      afficherEtat("Impression…");
+      await envoyerLignes(imprimante, rendu.lignes, VITESSE, energie);
+      try {
+        rx.removeEventListener("characteristicvaluechanged", surNotification);
+        await rx.stopNotifications();
+      } catch (e) { console.log(e); }
+      afficherEtat("Envoyé à " + (appareil.name || "l'imprimante"));
+    } catch (erreur) {
+      afficherEtat("Erreur : " + (erreur && erreur.message ? erreur.message : erreur));
+    } finally {
+      await attendre(500);
+      if (serveur) serveur.disconnect();
+      bouton.disabled = false;
+    }
+  }
+
+  // Intensité mémorisée (clé séparée)
+  (function () {
+    var liste = document.getElementById("intensite");
+    var valeur = localStorage.getItem("etiquette-vasp-intensite");
+    if (valeur) liste.value = valeur;
+    if (!liste.value) liste.value = "24000";
+    liste.addEventListener("change", function () {
+      localStorage.setItem("etiquette-vasp-intensite", liste.value);
+    });
+  })();
+</script>
+</body>
+</html>
