@@ -374,7 +374,11 @@
   }
 
   // ---- Impression thermique (cat printer X6h, 384 points, Web Bluetooth) ----
-  var SERVICE_PUB = 0xaf30, SERVICE_IMP = 0xae30, CARAC_TX = 0xae01, CARAC_RX = 0xae02;
+  // UUID complets en texte : Bluefy (iPhone) ne gère pas les UUID courts en nombre
+  var SERVICE_PUB = "0000af30-0000-1000-8000-00805f9b34fb";
+  var SERVICE_IMP = "0000ae30-0000-1000-8000-00805f9b34fb";
+  var CARAC_TX = "0000ae01-0000-1000-8000-00805f9b34fb";
+  var CARAC_RX = "0000ae02-0000-1000-8000-00805f9b34fb";
   var VITESSE = 32, AVANCE_FINALE = 100, MTU = 200;
   var LARGEUR_IMP = 384, HAUTEUR_IMP = 614, OCTETS_LIGNE = 48;
 
@@ -540,15 +544,20 @@
     var bouton = document.getElementById("btn-imprimer");
     bouton.disabled = true;
     var serveur = null;
+    var etape = "choix de l'imprimante";
     try {
       var energie = +document.getElementById("intensite").value;
-      var rendu = preparerImpression();
       afficherEtat("Connexion…");
+      // Demande de l'appareil en premier, tant que le clic compte encore comme geste utilisateur
       var appareil = await navigator.bluetooth.requestDevice({
-        filters: [{ services: [SERVICE_PUB] }],
+        filters: [{ namePrefix: "X6" }, { services: [SERVICE_PUB] }, { services: [SERVICE_IMP] }],
         optionalServices: [SERVICE_IMP]
       });
+      etape = "dessin";
+      var rendu = preparerImpression();
+      etape = "connexion";
       serveur = await appareil.gatt.connect();
+      etape = "service";
       var service = await serveur.getPrimaryService(SERVICE_IMP);
       var tx = await service.getCharacteristic(CARAC_TX);
       var rx = await service.getCharacteristic(CARAC_RX);
@@ -565,6 +574,7 @@
         rx.addEventListener("characteristicvaluechanged", surNotification);
       } catch (e) { console.log(e); }
       afficherEtat("Impression…");
+      etape = "envoi";
       await envoyerLignes(imprimante, rendu.lignes, VITESSE, energie);
       try {
         rx.removeEventListener("characteristicvaluechanged", surNotification);
@@ -572,7 +582,7 @@
       } catch (e) { console.log(e); }
       afficherEtat("Envoyé à " + (appareil.name || "l'imprimante"));
     } catch (erreur) {
-      afficherEtat("Erreur : " + (erreur && erreur.message ? erreur.message : erreur));
+      afficherEtat("Erreur (" + etape + ") : " + (erreur && erreur.name ? erreur.name + " " : "") + (erreur && erreur.message ? erreur.message : erreur));
     } finally {
       await attendre(500);
       if (serveur) serveur.disconnect();
