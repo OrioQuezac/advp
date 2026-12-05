@@ -379,7 +379,7 @@
   var SERVICE_IMP = "0000ae30-0000-1000-8000-00805f9b34fb";
   var CARAC_TX = "0000ae01-0000-1000-8000-00805f9b34fb";
   var CARAC_RX = "0000ae02-0000-1000-8000-00805f9b34fb";
-  var VITESSE = 32, AVANCE_FINALE = 100, MTU = 200;
+  var VITESSE = 32, MTU = 200;
   var LARGEUR_IMP = 384, HAUTEUR_IMP = 614, OCTETS_LIGNE = 48;
 
   var CRC8_TABLE = [
@@ -437,10 +437,6 @@
   Imprimante.prototype.notifier = function (message) {
     this.enPause = (message[6] & 0x10) !== 0;
   };
-  // 'GB03' ou 'MX…' : modèles « nouveaux » (le X6h n'en est pas, pas de compression)
-  Imprimante.prototype.estNouveauModele = function () {
-    return this.modele === "GB03" || this.modele.indexOf("MX") === 0;
-  };
   Imprimante.prototype.vider = async function () {
     while (this.enPause) await attendre(100);
     if (this.tampon.length === 0) return;
@@ -461,23 +457,19 @@
   Imprimante.prototype.vitesse = function (v) { return this.commande(0xbd, entierEnOctets(v, 1)); };
   Imprimante.prototype.energie = function (e) { return this.commande(0xaf, entierEnOctets(e, 2)); };
   Imprimante.prototype.etat = function () { return this.commande(0xa3, [0x00]); };
+  // Séquence de Tiny Print, confirmée sur X6h par le projet gregbeyou-ui/x6h-print :
+  // qualité → énergie → type image → vitesse → lignes → avance finale
   Imprimante.prototype.preparer = async function (vitesse, energie) {
-    await this.vider();
-    await this.etat();
-    await this.envoyer([0x51, 0x78, 0xbc, 0x00, 0x01, 0x02, 0x01, 0x2d, 0xff]); // caméra
-    await this.commande(0xa4, [50]);                  // résolution
-    await this.vitesse(vitesse);
+    await this.commande(0xa4, [0x35]);                // qualité
     await this.energie(energie);
-    await this.commande(0xbe, [0x01]);                // appliquer l'énergie
-    await this.commande(0xa9, [0x00]);                // mise à jour appareil
-    await this.commande(0xa6, [0xaa, 0x55, 0x17, 0x38, 0x44, 0x5f, 0x5f, 0x5f, 0x44, 0x38, 0x2c]); // début lattice
-    await this.vider();
+    await this.commande(0xbe, [0x00]);                // type d'impression : image
+    await this.vitesse(vitesse);
+    await this.ligne(new Uint8Array(OCTETS_LIGNE));   // 1re ligne blanche
   };
-  Imprimante.prototype.terminer = async function (avance) {
-    await this.vider();
-    await this.commande(0xa6, [0xaa, 0x55, 0x17, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x17]); // fin lattice
-    await this.vitesse(8);
-    await this.avancer(avance);
+  Imprimante.prototype.terminer = async function () {
+    await this.vitesse(0x19);
+    await this.avancer(0x30);
+    await this.avancer(0x30);
     await this.etat();
     await this.vider();
   };
@@ -519,21 +511,11 @@
   }
 
   async function envoyerLignes(imprimante, lignes, vitesse, energie) {
-    var vides = 0;
+    // Toutes les lignes, blanches comprises, à vitesse constante : une avance rapide
+    // au démarrage fait patiner le rouleau
     await imprimante.preparer(vitesse, energie);
-    for (var i = 0; i < lignes.length; i++) {
-      var vide = true;
-      for (var j = 0; j < lignes[i].length; j++) if (lignes[i][j] !== 0) { vide = false; break; }
-      if (vide) { vides++; continue; }
-      if (vides > 0) {
-        await imprimante.vitesse(8);
-        await imprimante.avancer(vides);
-        await imprimante.vitesse(vitesse);
-        vides = 0;
-      }
-      await imprimante.ligne(lignes[i]);
-    }
-    await imprimante.terminer(vides + AVANCE_FINALE);
+    for (var i = 0; i < lignes.length; i++) await imprimante.ligne(lignes[i]);
+    await imprimante.terminer();
   }
 
   async function imprimer() {
