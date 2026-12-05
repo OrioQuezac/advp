@@ -381,6 +381,7 @@
   var CARAC_RX = "0000ae02-0000-1000-8000-00805f9b34fb";
   // 168 octets max par envoi : l'iPhone (Bluefy) semble perdre les envois de 177 octets et plus
   var VITESSE = 32, MTU = 168;
+  var RECUL_EN_PLUS = 24; // 3 mm : à ajuster si la marge du début d'étiquette est trop grande ou trop petite
   var LARGEUR_IMP = 384, HAUTEUR_IMP = 614, OCTETS_LIGNE = 48;
 
   var CRC8_TABLE = [
@@ -465,10 +466,11 @@
     await this.commande(0xa4, [0x35]);                // qualité
     await this.energie(energie);
     await this.commande(0xbe, [0x00]);                // type d'impression : image
-    // Décolle le papier de la tête : avance puis recule de 2 mm (16 points), comme Tiny Print
+    // Décolle le papier de la tête : avance de 2 mm, puis recule de 2 mm + RECUL_EN_PLUS
+    // pour rattraper la marge entre la tête et la barre de découpe (8 points = 1 mm)
     await this.vitesse(0x19);
     await this.avancer(16);
-    await this.reculer(16);
+    await this.reculer(16 + RECUL_EN_PLUS);
     await this.vitesse(vitesse);
     await this.ligne(new Uint8Array(OCTETS_LIGNE));   // 1re ligne blanche
   };
@@ -476,6 +478,7 @@
     await this.vitesse(0x19);
     await this.avancer(0x30);
     await this.avancer(0x30);
+    await this.avancer(16);                           // 2 mm de plus
     await this.etat();
     await this.vider();
   };
