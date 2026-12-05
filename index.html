@@ -192,9 +192,9 @@
     <div class="champ impression">
       <label for="intensite">Intensité</label>
       <select id="intensite">
-        <option value="12000">Faible</option>
-        <option value="24000" selected>Moyenne</option>
-        <option value="48000">Forte</option>
+        <option value="5000">Faible</option>
+        <option value="8000" selected>Moyenne</option>
+        <option value="12000">Forte</option>
       </select>
     </div>
     <p class="etat" id="etat-impression" aria-live="polite"></p>
@@ -577,7 +577,7 @@
     var liste = document.getElementById("intensite");
     var valeur = localStorage.getItem("etiquette-vasp-intensite");
     if (valeur) liste.value = valeur;
-    if (!liste.value) liste.value = "24000";
+    if (!liste.value) liste.value = "8000";
     liste.addEventListener("change", function () {
       localStorage.setItem("etiquette-vasp-intensite", liste.value);
     });
